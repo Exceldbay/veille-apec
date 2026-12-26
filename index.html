@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6w+6t/Vhqc/w6ntj1Ol1G6wzAqZEGrxZCPK8svW5nIY=' 'sha256-7B5D5nr582R8ecwi0uuTStxvdhFoaoPPXIJCIO3j9Ss=' 'sha256-C9HSffTXFnAHkCwn83U5d4T6LYrLspZRkoLuf+kX32M=' 'sha256-PHpkAq2IelZB3C8kCPiRa/XR6420Ux5YT2qGM5DxogE=' 'sha256-RgfYIOt73V1Fe4GADnfsA7UtYMFcWirH/EoyJAlhpj4=' 'sha256-f8fJXbMpaKYi/KhFFQFktsYYtIGRbvMXoJ9F9ItP42k=' 'sha256-kujwifRG4qhf6/71i7NKq0bAHXjnCONgvPU8k2YdrMo=' 'sha256-mzsMnsmv0I9//CsoGwVQWGuxs3XPbYA9EbId2v7bMrs=' https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#232558">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Veille Apec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Veille Apec · Connexion</title>
+<style>
+:root{--bleu:#232558;--jaune:#FDC300;--texte:#1D1F3D;--doux:#5A5E7A;--rouge:#B03030;--fond:#F3F4F9}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--texte);background:var(--bleu);
+  display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative;overflow-x:hidden}
+.chevron{position:fixed;right:-140px;bottom:-160px;width:520px;height:620px;opacity:.12;pointer-events:none}
+.carte{position:relative;background:#fff;border-radius:20px;padding:34px 34px 28px;width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:14px}
+.logo{height:46px;width:auto;align-self:flex-start}
+h1{margin:4px 0 0;font-size:23px;line-height:1.2}
+.chapo{margin:0;color:var(--doux);font-size:14px}
+form{display:flex;flex-direction:column;gap:14px;margin:0}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+input[type=text],input[type=password]{font:inherit;font-weight:400;border:1px solid #C9CBDD;border-radius:10px;padding:11px 12px;color:var(--texte);background:#fff;width:100%}
+input:focus{outline:3px solid var(--jaune);outline-offset:1px;border-color:var(--bleu)}
+input[readonly]{background:#F1F2F8}
+.principal{font:inherit;font-weight:800;font-size:16px;height:48px;border:0;border-radius:12px;background:var(--jaune);color:var(--bleu);cursor:pointer}
+.principal:disabled{opacity:.6;cursor:progress}
+.principal:focus-visible,.lien:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.lien{font:inherit;font-size:13px;background:none;border:0;padding:0;color:var(--bleu);text-decoration:underline;cursor:pointer;align-self:flex-start}
+.message{margin:0;font-size:14px;min-height:1em}
+.message.erreur{color:var(--rouge);font-weight:600}
+.message.ok{color:var(--bleu);font-weight:600}
+.aide{margin:0;font-size:12px;color:var(--doux)}
+.regles{margin:0;padding-left:18px;font-size:12px;color:var(--doux)}
+.regles li.ok{color:#17804F}
+.attente{display:flex;align-items:center;gap:12px;font-weight:600}
+.rond{width:26px;height:26px;border-radius:50%;border:3px solid #E2E4EF;border-top-color:var(--bleu);animation:tourne .8s linear infinite;flex:none}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rond{animation:none;border-top-color:var(--jaune)}}
+.attention{background:#FFF8DC;border-left:4px solid var(--jaune);border-radius:8px;padding:8px 10px;font-size:13px;margin:0}
+.champ-mdp{position:relative;display:block}
+.champ-mdp input{padding-right:46px}
+.oeil{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--doux);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.oeil:hover{color:var(--bleu);background:#F1F2F8}
+.oeil:focus-visible{outline:3px solid var(--jaune);outline-offset:1px;color:var(--bleu)}
+.oeil svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.barre{height:6px;border-radius:999px;background:#E2E4EF;overflow:hidden;margin-top:12px}
+.barre span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--bleu),#4A4E9C);transition:width .4s ease}
+.barre.finie span{background:var(--jaune)}
+[hidden]{display:none!important}
+.encart{margin:0;padding:12px 14px;border-radius:12px;background:#F1F2F8;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.encart p{margin:0}
+.code-secours{background:#FFF8DC;border-left:5px solid var(--jaune)}
+.code-grand{font:700 clamp(15px,4.4vw,18px)/1.3 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.02em;white-space:nowrap;overflow-x:auto;color:var(--bleu);background:#fff;border-radius:10px;padding:10px 12px;text-align:center;user-select:all;word-break:break-all}
+.code-actions{display:flex;gap:8px;flex-wrap:wrap}
+.secondaire{font:inherit;font-weight:700;font-size:14px;border:1px solid var(--bleu);border-radius:10px;padding:8px 14px;background:#fff;color:var(--bleu);cursor:pointer}
+.secondaire:focus-visible{outline:3px solid var(--jaune);outline-offset:1px}
+input.code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.05em;text-transform:uppercase}
+#carte form,#b-code,#b-attente{animation:apparait .25s ease}
+@keyframes apparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#carte form,#b-code,#b-attente{animation:none}}
+.secours-cache{margin:0;padding:12px 14px;border-radius:10px;background:#FFF6D6;border-left:5px solid var(--jaune);color:var(--texte);font-size:14px;
+  opacity:0;animation:secours .3s ease 6s forwards}
+@keyframes secours{to{opacity:1}}
+</style>
+</head>
+<body>
+<svg class="chevron" aria-hidden="true" viewBox="0 0 16 18"><path d="M3 2.5 L13 9 L3 15.5" fill="none" stroke="#FDC300" stroke-width="3" stroke-linecap="square"></path></svg>
+<main class="carte" id="carte">
+  <img class="logo" src="data:image/png;base64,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" alt="Apec" width="138" height="46">
+  <div><h1 id="titre">Veille salons &amp; forums</h1><p class="chapo" id="chapo">Connectez-vous avec votre identifiant.</p></div>
+  <p class="attention" id="attention" hidden></p>
+  <p class="secours-cache" id="secours-cache" role="alert">La page ne se charge pas ? Appuyez sur <b>Ctrl + F5</b> (sur Mac : <b>Cmd + Maj + R</b>) pour récupérer la dernière version.</p>
+
+  <form id="f-connexion" autocomplete="on" novalidate>
+    <label>Identifiant<input type="text" id="c-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40"></label>
+    <label>Mot de passe<input type="password" id="c-mdp" name="password" autocomplete="current-password" required maxlength="200"></label>
+    <button class="principal" type="submit" id="c-ok">Se connecter</button>
+    <p class="message" id="c-msg" role="status" aria-live="polite"></p>
+    <button class="lien" type="button" id="c-oubli">Mot de passe oublié ?</button>
+    <p class="aide">Première connexion : ouvrez le lien personnel reçu de votre administrateur.</p>
+  </form>
+
+  <form id="f-oubli" autocomplete="on" novalidate hidden>
+    <p class="aide">Avec votre <b>code de secours</b> (reçu à la création du compte, ou créé depuis le menu de votre compte), choisissez un nouveau mot de passe : vous êtes connecté tout de suite.</p>
+    <label>Identifiant<input type="text" id="o-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40"></label>
+    <label>Code de secours<input type="text" id="o-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" class="code"></label>
+    <label>Nouveau mot de passe<input type="password" id="o-mdp" name="new-password" autocomplete="new-password" required maxlength="200" aria-describedby="o-regles"></label>
+    <ul class="regles" id="o-regles"><li id="o-long">Au moins 12 caractères</li><li id="o-mix">Lettres et chiffres (ou symboles)</li></ul>
+    <label>Confirmez-le<input type="password" id="o-mdp2" autocomplete="new-password" required maxlength="200"></label>
+    <button class="principal" type="submit" id="o-ok">Changer et me connecter</button>
+    <p class="message" id="o-msg" role="status" aria-live="polite"></p>
+    <div class="barre" id="o-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+    <button class="lien" type="button" id="o-sans-b" aria-expanded="false">Je n'ai pas de code de secours</button>
+    <div id="o-sans" class="encart" hidden>
+      <p>Votre administrateur peut réinitialiser votre accès : il vous envoie un nouveau lien, vous choisissez un nouveau mot de passe, et l'accès revient aussitôt (sans nouvelle validation).</p>
+      <button class="secondaire" type="button" id="o-copier">Copier le message pour mon administrateur</button>
+      <p class="message" id="o-copie" role="status"></p>
+    </div>
+    <button class="lien" type="button" id="o-retour">← Retour à la connexion</button>
+  </form>
+
+  <form id="f-invitation" autocomplete="on" novalidate hidden>
+    <label>Identifiant<input type="text" id="i-id" name="username" autocomplete="username" readonly></label>
+    <label>Choisissez votre mot de passe<input type="password" id="i-mdp" name="new-password" autocomplete="new-password" required maxlength="200" aria-describedby="i-regles"></label>
+    <ul class="regles" id="i-regles"><li id="r-long">Au moins 12 caractères</li><li id="r-mix">Lettres et chiffres (ou symboles)</li></ul>
+    <label>Confirmez-le<input type="password" id="i-mdp2" autocomplete="new-password" required maxlength="200"></label>
+    <label id="i-jeton-l" hidden>Clé d'équipe GitHub (une seule fois, fournie lors de l'installation)<input type="password" id="i-jeton" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <button class="principal" type="submit" id="i-ok">Créer mon compte</button>
+    <p class="message" id="i-msg" role="status" aria-live="polite"></p>
+    <div class="barre" id="i-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+    <p class="aide">Le navigateur peut enregistrer votre mot de passe : acceptez sur un ordinateur personnel ou professionnel qui n'est pas partagé.</p>
+  </form>
+
+  <div id="b-code" class="encart code-secours" hidden>
+    <p><b>Votre code de secours</b> : il remplace votre mot de passe si vous l'oubliez. Notez-le en lieu sûr (gestionnaire de mots de passe, papier rangé). Il ne sera plus affiché.</p>
+    <p class="code-grand" id="code-valeur"></p>
+    <div class="code-actions"><button class="secondaire" type="button" id="code-copier">Copier</button><button class="secondaire" type="button" id="code-mail">✉️ M’envoyer par mail</button><button class="secondaire" type="button" id="code-telecharger">Télécharger (.txt)</button></div>
+    <p class="message" id="code-msg" role="status"></p>
+  </div>
+
+  <div id="b-attente" hidden><div class="attente"><span class="rond" aria-hidden="true"></span><span id="attente-texte">Déverrouillage…</span></div>
+    <div class="barre" id="attente-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div></div>
+</main>
+<script type="application/json" id="coffre-public">{"v": 1, "epoque": 2, "version": "4dff55fa7e5f2c69", "boite": "BOt/edypS3Adbci15yLZTgM9T3DKQR2FxuZwPyEWgosDq7H/H36Pk/Gx5JvqKFRIX6QW7vCOWgPRtksFl7hUwQk=", "depot": "Exceldbay/Flux-RSS-Salon-Apec", "comptes": {"8fb1ecef4c33dd14146e51af9f8c8606": {"statut": "actif", "s": "VL4op2qq6QcR0GY5vpzsfA==", "p": {"i": "09USmq78CK6oQ2sX", "c": "T16Dli7gAAPqOgO2dnlMQcObIx4LQkSSv6HqEaKal33OOvoX4I/UpE5kOQA2XF4ZYAB2QwzeIY7XXbO0+J0EJZ3r3Qp150hxrbIFQr+kNgNOzYUMRIUVPhuQp1oRjNDpNVRsXIbboARkYE3PdYwawFLZUX/oxOBRynXNT71ZHJw559HCrEvjXT61rMcjkZtOWSrbENBipL94B7B0xn/yfRCylGmqHMMTZusPhfeEzh2AeoqZ0Aw6AeIDdlJpQo2NmJLU2a0hr8UYpMrzlyppVvzeDAFvNW7HGivaOxr8cF6WN2Rri+aFxW9YVPcmqxu4vv3nXZmRholDcWbC0xNIGAp2gohyEwpbqSSaklIlZ8u/fA8ViTCWT+gLGdzmMpscPLhx0NpPJKjacnJNm92ra7nD92hX7A5PRDMdPrKpinaegPQorL4ajFqIHt6qg+yi3xir7noyYbMVbch6seNZ3fW0M6XBlo57QwsWeyQ0vLmNSEk3f8m6Ga9ZMt5NeRyka7VEd3jgVx/QjNaV4OIGB1u2UBswUSoW+BhBE95LX7FSInC4F6eqdNTOFa4yGftyGvUK5BVlyZagim/dLEvl9JAh6/0="}, "r": {"s": "R3cfviaXZcwBwsBwXDnBag==", "p": {"i": "pAAGuj8Kk+u5OxMc", "c": "U42l/6sdcCsYX3sudfCz4CvXblKn0ohtVDCMMxv5ptZvHusTWOfFdIb1GYGHTf5f/UyaeE3wFcKsDHzmbSZ6f2u8HLPb5uDp/rsTQvq08o6/ei3joBHyEBtYWBIuAkOnxFBaYaD1uAk3aHSlnBQ8FHYkE1B0Fn7JqhJIdu3kj7tTtu9x2mvGJUG+HtwoS2Q0EwQ6VIgkSfLWnpvS85bzeBoy+Qy2o+etf65E5QXZMV5lMDbj3nu5+djCu+kTOpogCitcxFJ7nOKxNaaHblr6QL08iKi0E8iU/6iGgnWsuiVJGO+h6bL72qoDnRUwatxqfP5wv8lyL/zJ1gouL6Z5vDT5TV3ddTE2CzPh3hdd7Zib7VamOraz5uiEN2YMF60dnbMDnZ+WyX/WEMWXWIxTHlB0F5mCSQTC0PPlGB9rfNboiJ9wToLLfc6KPB6doYa10Yr4g0ual24QXmaqvswORYM43lcR3TKF1ERdyZiBs2k9euPHyE+cPBOyWUeSS4lgNfjRrTwryiAAnpubQw7CwHITwg07UK9Cs3YEMnV1n464F5l/J5iuc8h3ZVX5ZsVCrwaAnfyRwJTartiU1fiNgqGudBI="}}, "k": {"e": "BL87ebmz5AZ27uBk2eMtiwOwHjz7aXsMd7zya660FxZiWt5LMa8F/HumAqmMK4mU9aqCt/8y+IuychfWbf9xgvE=", "i": "O3CiXPGRcCyDnVMb", "c": "mdfuZVrA+FM9yQ0SvAAT0KH6qhf/816q0Yon6FDd+C2c5QWZjCX96YSEmZpKKHFhkcZ/qVNdOrg6dWX1FWFQ/Nd30pMn1v+vqX/u68In23uM01b4AArDPVb9z8xi7wOU4PFkZ53qv8zTN2W4xVf3bxALIDqrvkPujytHDrDTbQrdPX4lzsz/3CPuOrwQxDDkOY8lvlV4ylJk3LTWY3vSD8DGuN1kmuC+6qAbjv9qgJR79LInpOGv/q2RaDDYuQ9o51Qb0pKE4Js9TR3+rhHnIHhX2skQ4aXCTSytdXdSnkaeSbHiKWTWIvgxfyXY7fi8juZL1IVMKPn6f7J+w0sh7Nb3"}}, "59903922c43bee8febe5c2ee901da588": {"statut": "actif", "s": "HseRW2HBLpUgB34Nqhrreg==", "p": {"i": "aEA3bpLlOH3mScT7", "c": "XaFGQy6KV6auKQdXcdk0XrrFngWmxJfVe5H3xq2bMIptFEYTvMGfKf0wuAxAFjOHB5+iiBuZO6QRkUfk/KGr4FhQmbtLpEWPhmY453Hp8byE6eCHglOvBLfqXZMUdQobGTKxqi9/axbpA6ofiwcW7CQE7JmlnPohcvYBOPCZkz/dWFhW6h5ZIZiOnGnAI25IWdabjeOYUXuhNmiS0Xdp48BNYEl96RN4axMAvm7yQSOklKt4X/vq2hqTUSqfd53RZm3cFkVpWWn/z8iZH8Kg5MzDrGOja90i6KKUKSZIQbPce0DDo/3kkbNqUpTK/+xvBBg6NFw+hMJwpKtDfl6YvYaRpHFh8F+jWRZq++INUraJkXdtEQaGjeK0RPy2Z5aDqTVQkI9y1Lfx6evf4TMipGLIOZO4JmnYFtmgBBByRrtItOJLhdVsGNgedIaJemUOphRLGvCv+BIs7sMZi7a61oIRTfTCeGESD//X4b/OHQStRyfPIiIlOQHpAgAZxXErQHWC5CFDPz16sRUSSLa6PLjV9gwDF8U8zOXf5CTmZ9ILT9zsao43JmJdcS2R7dFxRFdDhi+7Ms2tv9xwXdX0gqXX+A4="}, "r": {"s": "PETfS0uE3DH53nhcIDooCQ==", "p": {"i": "xUgG/5Z6fYjW5U3L", "c": "0QeISTIoS5+shDM9UZssRRh1nkBC1gsxYucACgOPtt8AgIijVvlt3yii5+5lxA0EndBLnsDA1ANDLWQPWPxIXaLBbb0KVDsPpKCOOKt7ZajI0WlcBfVi0rDSNfmK836est19iEvWbip11X6LJBoV+YAL2QNVv31HswbbTltt0b5PuXNlT1bf7BYUcHtSweyR4n4HpxHNj2jysUk5TMiRtMNOVau1w6mp52AT9K3scWzuDZ3Tx06IwgWYzZcotdDbTN0nwrHSaEDYyGi6xWA1Dov/RBCGUO8Hh17f85mFPC70Pf3NbXRMWLl1P2s+AjGEDK/rtcm0Or03FIY+TpqgP4YbJFwhi6meiM9rm8rReOFSx80x/SfYO4lpIpaS+cXbuqCOMgg2x/pQI9eQ2f9Hl8RJFqan4qzOw/+15MtLNjk1LSBbvkUb2GB7rZ1KedkH1GZcQ1mldc2pN5SJkP3lPNfBBBD7sjiUPW5+YfR3WgiF/QMvMLr8gD2HgCPZiskBBkUmFHZ2igKU/RG9eaIwzTS8l8WI7Cb8ECYazRjqh7aJn6G2PerHzzw1OXoZagBAgXEBtXjaV9wL+8yndkYICIUe0ms="}}, "k": {"e": "BPf4/S7G9stD4mauo0qBxpwePeuTQI1p7PyQgIhXUw3Q6Ons7UBWBX1QFCJT1bQs2V8BTTxs1ybZUirkdL7IAig=", "i": "sMzW8n7eRgsaT7F3", "c": "C8W1DHWhU9SLcqEfMHKOpfrruxeiOsV4LDPx238WsV7EQJPaOUqgV443i/6dzs6/bTWhBo/IeLv0c93xwWGqdIV13DqPz6v3UGrPT5YFWW2V4EqGIS6JIvEKClFJqUFN6lcpjLgou1NcD7+yHeTCzO2NMHkrhj//2rWwHYWI9cSIc/h6rXBBujgCxZwi5NyINt1J+x7SCJyqig2J7M2RNGLRul9kLSiTcqHSBFi0YtcJkMjQNG4nadrb3qZmEd/X9CcihJ3X5s/bn5pTxCUcmTsY0uRtAyQ6N+QMsDi97B/uctcsD1qyKzqf9gIyyzyuTpwcBkLsd4YmXeDP4m8OOgvK4OpxQbS9g1i1Lg=="}}, "b71b7c3b63a0d9a687f163709105105d": {"statut": "actif", "s": "wwF2FN9p3MfrfDz4ewkQvw==", "p": {"i": "qdXDutsLl2dhUmCm", "c": "Huk4VgjFwGkmxPzJv7JVLaH4kBXNb9X34vP1g93Dzec5rnurTgjHHKxbjiCetIwOaaJ3aV16eUoN0HB+Y79GeuW0MPGS3dTEU+GZh9DdToYgHzgxbGiZMI9+hBEssw14/oMxmnJBgHPrhZ/LQEb5oqcsKIO8+bHK3sqHHY/PLOk2EWPS88USl8ItTl21MtWpOpinAkDvHYYvypNAVlMsJZbSOlg3yTJ7S3rimHzw86J8C73OybasRfnGywA3PdRXPJe1OGrkYZTHyCHFTiWi8IsrJVPLZabMklQUUYPs/WuuqcyrCh1OcWs4AYog6iZa14SvFpJQwyo8bzR865FdlPyZuUZhcvcrOt/eH2bDi7LboHKKfeGhKWpy1jjm74KJc0JdumiCFulBDU781v43ZnwnqL6XICGqUSiz9uspx88tGRs5lGpSba+XT09QabBvAHzdcbHe3Zyz9dZjFGAIZUR08vF7vpcJEsuXra1C2qIlO1nXX38PUqKx3evX2MxBlRvh+tgs8G04Z4skb+ZesIQASVf9tLL6mlUZYerPwYDyXEFD7xaHcCqlPHi3pZ+UKK/Y0rngwFkQjixNvn1Yt//4Afs="}, "r": {"s": "/YGkzL2YwvZa75hX4qnMgQ==", "p": {"i": "VYVhZX3uevZNiJzJ", "c": "9/ukJY/nlebO/JEl6wkcpCThyF75Q8QnePNaz4IQNbtl85Tj0iPiujlhkFbyjTBtLHXTT+ODQqbIgAhjpXn5WCLDIMrVylZ2DCE7BPCykMkFBOr3DxzsimPXeiVuyd7p2qhRtuFmPhM8hSp28if397yU/9a8D6ZhSuzTE4pY8UBW3/4awr7jO5nn8yWdzkXaaa65LVxMXwwpLA3qOq2d/Gi5fzxWcy0Xa87+CzieLVWUt3k1oxQEBJQTWahfGhZuFG/R3Hkutu6IrOtnCGn3f8h+c4bXowOJKkqqS5DHzze5s0HHrXa93SsRASQAPOO+eWx3gzHIcYVdo7tHdmKGlJ0hMI9ny6B3EKUp0QKQWPrVh4TLxhayEQbni44z1nh/MgJ8QcPAhiW5n/66wPqzCwRxl3mcekGLEESCt3PnN6t3/vogcTsoxXqltFaovdj/IFT4htZjzxLMBjgD8swjeFWvG5KcW+K1E94NAzPz+xe7CzIB1fl2DeweZTJmImOjspou0kSCNwc1sLOD8ffNZXU9iICs1bWzH4PEQ80DyZ+a5z1IAnIImBahg/UcPhGCwUBkyElvtTgOqF2ux21neV/BT0M="}}, "k": {"e": "BDkWeSPGB1RHvPr4Sa3Bazf5fU2jGrrpbGxisQ4go/4/6cZ6Zk2dmSbhPIPTEO4mhTR6zLszgLUsHn4BTuEkVVE=", "i": "1ygKN1cOM9Wh8fPI", "c": "q8z8jcLNhTcX2kEZiDIasTix7yAlBu+YNhLg/s2bls4eQrukCHTNaKY2fZYdF+Np+6/1Kg7GDn8bErV4TsylyhxLn9F9Qi37ueZZN8U0BYxSV0hnzLCOQ4rM+D9jclpWeQYo6jXWGiUmp//D8we+U00PQEmgA+gGowvsy+W7/X0w5SNs6QwMdKssRafJA8wTzVPReI12vcIpPNqCI6mcKFrAcrc4z5eHXUS769ImriR69Blc8JLQxMj390El39xnyHAMfnbwSzV+rmkb7HgZtjrfJG+cGtKA6SpP8gQwWYkI7LWMMJZc5l/ola4wZ5yCiOWEhAHpLvbOUnigj7TIPRNraOoN3PD9qn+Bx8xEhjtRKA=="}}}, "construite": "2026-12-26T12:33:34+00:00", "coquille": "7623388cebeb101c"}</script>
+<script>// Connexion à la page de la veille (coquille publique). Voir docs/SECURITE.md.
+// Rien n'est lisible sans mot de passe : la page réelle (donnees.bin) est chiffrée.
+// - Mot de passe → PBKDF2 (600 000 tours) → déchiffre les clés privées du compte.
+// - Clé privée ECDH → déchiffre la clé des données (et la clé d'équipe GitHub).
+// - Clé privée ECDSA → signe chaque message envoyé (avis, actions, comptes).
+// Tout reste en mémoire : rien n'est écrit dans le stockage du navigateur.
+(async function () {
+  'use strict';
+  if (window.top !== window.self) { document.body.textContent = 'Cette page ne s’affiche pas dans un cadre : ouvrez-la directement.'; return; }
+  const $ = (id) => document.getElementById(id);
+  const te = new TextEncoder();
+  const td = new TextDecoder();
+  const S = window.crypto && window.crypto.subtle;
+  const MARQUEUR = '<!-- coffre-veille-apec -->';
+  const ITERATIONS = 600000;
+  const INFO_ECIES = 'veille-apec-ecies';
+  // Adresse propre à la page (GitHub Pages) : on peut y laisser le navigateur retenir le mot de
+  // passe et se reconnecter seul. Pas sur raw.githack.com, partagé avec n'importe quel autre site.
+  const ADRESSE_PROPRE = /\.github\.io$/i.test(location.hostname);
+  const ID_VALIDE = /^[a-z0-9][a-z0-9._-]{1,39}$/;
+  if ($('secours-cache')) $('secours-cache').remove();
+  let P;
+  try { P = JSON.parse($('coffre-public').textContent); } catch (e) { P = null; }
+  // Empreinte de cette page de connexion (voir rafraichir) ; l'adresse de rechargement est nettoyée.
+  const COQUILLE = (P && P.coquille) || '';
+  const demandee = new URLSearchParams(location.search).get('c');
+  let rechargementPermis = true; // pas pendant une invitation (le mot de passe saisi serait perdu)
+  if (demandee && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+
+  const ecrans = ['f-connexion', 'f-invitation', 'f-oubli', 'b-attente'];
+  const montrer = (id) => ecrans.forEach((e) => { $(e).hidden = e !== id; });
+  const dire = (id, texte, genre) => { const m = $(id); m.textContent = texte; m.className = 'message' + (genre ? ' ' + genre : ''); };
+  // Barres de chargement : avancent selon la durée habituelle, plafonnent à 95 % jusqu'à la fin.
+  const barres = new Map();
+  const lancerBarre = (id, duree) => {
+    const b = $(id);
+    if (!b) return;
+    b.hidden = false;
+    b.classList.remove('finie');
+    barres.set(id, {debut: Date.now(), duree});
+  };
+  const finirBarre = (id) => {
+    const b = $(id);
+    barres.delete(id);
+    if (!b) return;
+    b.classList.add('finie');
+    b.firstChild.style.width = '100%';
+    setTimeout(() => { b.hidden = true; b.firstChild.style.width = '0'; }, 900);
+  };
+  setInterval(() => barres.forEach((v, id) => {
+    const b = $(id);
+    if (!b) return;
+    const pct = Math.round(95 * (1 - Math.exp(-2.5 * (Date.now() - v.debut) / v.duree)));
+    b.firstChild.style.width = pct + '%';
+    b.setAttribute('aria-valuenow', String(pct));
+  }), 400);
+  const attendre = (texte, duree) => {
+    $('attente-texte').textContent = texte;
+    montrer('b-attente');
+    if (duree) lancerBarre('attente-barre', duree); else { barres.delete('attente-barre'); $('attente-barre').hidden = true; }
+  };
+
+  if (!S || !window.DecompressionStream || !P || P.v !== 1) {
+    montrer('f-connexion');
+    $('f-connexion').hidden = true;
+    const a = $('attention');
+    a.hidden = false;
+    a.textContent = 'Ce navigateur est trop ancien pour ouvrir la page en sécurité : utilisez une version récente de Chrome, Edge, Firefox ou Safari.';
+    return;
+  }
+
+  // ------------------------------------------------------------------ outils
+  const b64 = (buf) => {
+    const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+  const d64 = (s) => {
+    if (typeof s !== 'string' || s.length > 2000000) throw new Error('base64');
+    const bin = atob(s);
+    const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  };
+  const hex = (buf) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
+  const sha256hex = async (t) => hex(await S.digest('SHA-256', te.encode(t)));
+  const empreinteId = async (id) => (await sha256hex('veille-apec|' + id.trim().toLowerCase())).slice(0, 32);
+  const alea = (n) => crypto.getRandomValues(new Uint8Array(n));
+  const nonce = () => b64(alea(18)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const base32 = (u) => {
+    const A = 'abcdefghijklmnopqrstuvwxyz234567';
+    let bits = 0, val = 0, s = '';
+    u.forEach((o) => { val = (val << 8) | o; bits += 8; while (bits >= 5) { s += A[(val >>> (bits - 5)) & 31]; bits -= 5; } });
+    if (bits > 0) s += A[(val << (5 - bits)) & 31];
+    return s;
+  };
+  const preuve = (code) => sha256hex('preuve|' + code.trim().toLowerCase());
+  // Code de secours (mot de passe oublié) : 100 bits aléatoires, en 4 groupes de 5 caractères.
+  const normaliserCode = (t) => String(t || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  const nouveauCode = () => base32(alea(13)).slice(0, 20).toUpperCase().match(/.{5}/g).join('-');
+  const emballerSecours = async (code, prives) => {
+    const sel = alea(16);
+    return {sel: b64(sel), prive: await chiffrer(await clePbkdf2('secours|' + normaliserCode(code), sel), te.encode(prives))};
+  };
+  const montrerCode = (code) => {
+    $('code-valeur').textContent = code;
+    $('b-code').hidden = false;
+    dire('code-msg', '');
+  };
+  $('code-copier').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('code-valeur').textContent); dire('code-msg', 'Code copié.', 'ok'); }
+    catch (e) { dire('code-msg', 'Copie impossible : sélectionnez le code et copiez-le.', 'erreur'); }
+  });
+  // Par mail : brouillon dans la messagerie de l'appareil, à s'envoyer à soi-même (pas de serveur d'envoi).
+  $('code-mail').addEventListener('click', () => {
+    const corps = 'Mon code de secours Veille Apec\n\nIdentifiant : ' + ($('i-id').value || '') + '\nCode : ' + $('code-valeur').textContent
+      + '\n\nMot de passe oublié : page de connexion > « Mot de passe oublié ? », identifiant et ce code.\nNe transférez pas ce mail : ce code ouvre votre compte.\n'
+      + location.origin + location.pathname;
+    const a = document.createElement('a');
+    a.href = 'mailto:?subject=' + encodeURIComponent('Veille Apec — mon code de secours') + '&body=' + encodeURIComponent(corps);
+    document.body.append(a); a.click(); a.remove();
+    dire('code-msg', 'Brouillon ouvert dans votre messagerie : mettez votre propre adresse en destinataire, puis envoyez.', 'ok');
+  });
+  $('code-telecharger').addEventListener('click', () => {
+    const t = 'Veille Apec — code de secours\nIdentifiant : ' + ($('i-id').value || '') + '\nCode : ' + $('code-valeur').textContent
+      + '\n\nEn cas de mot de passe oublié : page de connexion > « Mot de passe oublié ? ».\nGardez ce fichier en lieu sûr.\n';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([t], {type: 'text/plain'}));
+    a.download = 'Veille_Apec_code_de_secours.txt';
+    document.body.append(a); a.click(); a.remove();
+    dire('code-msg', 'Fichier téléchargé.', 'ok');
+  });
+
+  const clePbkdf2 = async (mdp, sel) => S.deriveKey({name: 'PBKDF2', salt: sel, iterations: ITERATIONS, hash: 'SHA-256'},
+    await S.importKey('raw', te.encode(mdp), 'PBKDF2', false, ['deriveKey']), {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  const cleHkdf = async (ikm, sel, info) => S.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: sel, info: te.encode(info)},
+    await S.importKey('raw', ikm, 'HKDF', false, ['deriveKey']), {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  const chiffrer = async (cle, clair) => { const iv = alea(12); return {i: b64(iv), c: b64(await S.encrypt({name: 'AES-GCM', iv}, cle, clair))}; };
+  const dechiffrer = async (cle, b) => new Uint8Array(await S.decrypt({name: 'AES-GCM', iv: d64(b.i)}, cle, d64(b.c)));
+  const EC = {name: 'ECDH', namedCurve: 'P-256'};
+  const eciesChiffrer = async (pubBrute, clair) => {
+    const eph = await S.generateKey(EC, true, ['deriveBits']);
+    const ephPub = new Uint8Array(await S.exportKey('raw', eph.publicKey));
+    const dest = await S.importKey('raw', pubBrute, EC, false, []);
+    const bits = await S.deriveBits({name: 'ECDH', public: dest}, eph.privateKey, 256);
+    return {e: b64(ephPub), ...(await chiffrer(await cleHkdf(bits, ephPub, INFO_ECIES), clair))};
+  };
+  const eciesDechiffrer = async (priv, env) => {
+    const ephPub = d64(env.e);
+    const eph = await S.importKey('raw', ephPub, EC, false, []);
+    const bits = await S.deriveBits({name: 'ECDH', public: eph}, priv, 256);
+    return dechiffrer(await cleHkdf(bits, ephPub, INFO_ECIES), env);
+  };
+
+  // Liste des comptes la plus récente (la page elle-même peut être gardée en cache quelques minutes).
+  const rafraichir = async () => {
+    try {
+      const r = await fetch('public.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!r.ok) return;
+      const n = await r.json();
+      // Page gardée en cache par le navigateur alors qu'une nouvelle version est en ligne :
+      // on recharge la nouvelle (adresse différente, donc hors cache), une seule fois.
+      if (n && typeof n.coquille === 'string' && /^[0-9a-f]{16}$/.test(n.coquille) && COQUILLE
+          && n.coquille !== COQUILLE && demandee !== n.coquille && rechargementPermis) {
+        if (window.COFFRE && $('session-maj') === null) {
+          const b = document.createElement('div');
+          b.id = 'session-maj';
+          b.textContent = 'Nouvelle version de la page : rechargement…';
+          b.setAttribute('style', 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#232558;color:#fff;padding:10px 18px;border-radius:12px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)');
+          document.body.append(b);
+        }
+        location.replace(location.pathname + '?c=' + n.coquille + location.hash);
+        await new Promise(() => {}); // la page se recharge
+      }
+      if (n && n.v === 1 && typeof n.comptes === 'object' && typeof n.boite === 'string' && n.depot === P.depot) P = n;
+    } catch (e) { /* hors ligne : on garde la liste de la page */ }
+  };
+
+  // ------------------------------------------------------------------ messages (issues chiffrées)
+  const posterMessage = async (jeton, corpsObj, cleSignature) => {
+    const corps = JSON.stringify(corpsObj);
+    const sig = cleSignature ? b64(await S.sign({name: 'ECDSA', hash: 'SHA-256'}, cleSignature, te.encode(corps))) : '';
+    const env = await eciesChiffrer(d64(P.boite), te.encode(JSON.stringify({corps, sig})));
+    const bloc = b64(te.encode(JSON.stringify(env))).replace(/(.{76})/g, '$1\n');
+    const body = MARQUEUR + '\nMessage chiffré de la page de la veille, traité automatiquement.\n\n```coffre\n' + bloc + '\n```\n';
+    const r = await fetch(`https://api.github.com/repos/${P.depot}/issues`, {
+      method: 'POST', cache: 'no-store',
+      headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + jeton, 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28'},
+      body: JSON.stringify({title: 'Message de l’équipe', body}),
+    });
+    if (!r.ok) {
+      const err = new Error(r.status === 401 || r.status === 403
+        ? 'La clé d’équipe GitHub est refusée (expirée ou sans le droit « Issues »). Un administrateur doit la remplacer : Équipe → Clé d’équipe GitHub.'
+        : 'GitHub a refusé le message (code ' + r.status + ').');
+      err.statut = r.status;
+      throw err;
+    }
+    const d = await r.json();
+    return {numero: d.number};
+  };
+
+  // ------------------------------------------------------------------ connexion
+  // Clé des données (chiffrée pour le compte) puis page réelle (donnees.bin).
+  const dechiffrerPage = async (privEcdh, enveloppe) => {
+    const charge = JSON.parse(td.decode(await eciesDechiffrer(privEcdh, enveloppe)));
+    const r = await fetch('donnees.bin?v=' + encodeURIComponent(P.version), {cache: 'no-cache'});
+    if (!r.ok) throw new Error('Données introuvables : réessayez dans une minute.');
+    const brut = new Uint8Array(await r.arrayBuffer());
+    const entete = brut.subarray(0, 8);
+    if (td.decode(entete.subarray(0, 4)) !== 'VAC1') throw new Error('Données illisibles.');
+    const epoque = new DataView(entete.buffer, entete.byteOffset, 8).getUint32(4);
+    if (epoque !== charge.e) throw new Error('La page est en cours de mise à jour : réessayez dans une à deux minutes.');
+    const cle = await S.importKey('raw', d64(charge.k), {name: 'AES-GCM'}, false, ['decrypt']);
+    let clair;
+    try { clair = await S.decrypt({name: 'AES-GCM', iv: brut.slice(8, 20), additionalData: brut.slice(0, 8)}, cle, brut.slice(20)); }
+    catch (e) { throw new Error('La page est en cours de mise à jour : réessayez dans une à deux minutes.'); }
+    const texte = await new Response(new Blob([clair]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    return {charge, contenu: JSON.parse(texte)};
+  };
+
+  const garderMotDePasse = async (id, mdp, nom) => {
+    if (!ADRESSE_PROPRE || !window.PasswordCredential || !navigator.credentials) return;
+    try { await navigator.credentials.store(new window.PasswordCredential({id, password: mdp, name: nom || id})); } catch (e) { /* refusé : rien */ }
+  };
+
+  // ------------------------------------------------------------------ session (rester connecté)
+  // Après une connexion, les clés privées du compte sont gardées 12 h dans ce navigateur, chiffrées
+  // avec une clé AES générée par le navigateur et NON exportable (IndexedDB) : une actualisation,
+  // un rechargement ou la réouverture de l'onglet ne redemandent pas le mot de passe, qui n'est
+  // jamais stocké. Pas sur une adresse partagée (githack) ; effacée à la déconnexion.
+  const SESSION_OK = ADRESSE_PROPRE || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  const SESSION_DUREE = 12 * 3600 * 1000;
+  const base = () => new Promise((ok, ko) => {
+    const r = indexedDB.open('veille-apec', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('session');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+  const idb = async (mode, fn) => {
+    const db = await base();
+    return new Promise((ok, ko) => {
+      const t = db.transaction('session', mode);
+      const req = fn(t.objectStore('session'));
+      t.oncomplete = () => { db.close(); ok(req && req.result); };
+      t.onerror = () => { db.close(); ko(t.error); };
+    });
+  };
+  const sessionEffacer = async () => { try { await idb('readwrite', (o) => o.delete('courante')); } catch (e) { /* rien */ } };
+  const sessionGarder = async (id, prives) => {
+    if (!SESSION_OK || !window.indexedDB) return;
+    try {
+      const cle = await S.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+      const boite = await chiffrer(cle, te.encode(JSON.stringify({id, prives})));
+      await idb('readwrite', (o) => o.put({cle, boite, expire: Date.now() + SESSION_DUREE, depot: P.depot}, 'courante'));
+    } catch (e) { /* stockage indisponible : on redemandera le mot de passe */ }
+  };
+  const sessionReprendre = async () => {
+    if (!SESSION_OK || !window.indexedDB) return false;
+    let v = null;
+    try { v = await idb('readonly', (o) => o.get('courante')); } catch (e) { return false; }
+    if (!v || !v.cle || v.depot !== P.depot) return false;
+    if (Date.now() > v.expire) { await sessionEffacer(); return false; }
+    try {
+      const {id, prives} = JSON.parse(td.decode(await dechiffrer(v.cle, v.boite)));
+      await rafraichir();
+      const c = P.comptes[await empreinteId(id)];
+      if (!c || !c.k || c.statut !== 'actif') { await sessionEffacer(); return false; } // compte désactivé ou réinitialisé
+      attendre('Reprise de votre session…', 4000);
+      const privEcdh = await S.importKey('jwk', prives.ecdh, EC, false, ['deriveBits']);
+      const privEcdsa = await S.importKey('jwk', prives.ecdsa, {name: 'ECDSA', namedCurve: 'P-256'}, false, ['sign']);
+      const {charge, contenu} = await dechiffrerPage(privEcdh, c.k);
+      await idb('readwrite', (o) => o.put({...v, expire: Date.now() + SESSION_DUREE}, 'courante')); // 12 h glissantes
+      demarrer(contenu, {ecdh: privEcdh, prives: JSON.stringify(prives), id: charge.id, nom: charge.nom, fonction: charge.fonction || '', role: charge.role === 'admin' ? 'admin' : 'collegue', jeton: charge.j || '', ecdsa: privEcdsa});
+      return true;
+    } catch (e) { await sessionEffacer(); return false; }
+  };
+
+  const ouvrir = async (id, mdp) => {
+    id = id.trim().toLowerCase();
+    await rafraichir();
+    const c = P.comptes[await empreinteId(id)];
+    const refus = 'Identifiant ou mot de passe incorrect.';
+    if (!c) { await clePbkdf2(mdp, alea(16)); throw new Error(refus); }
+    if (c.statut === 'invite') throw new Error('Compte pas encore activé : ouvrez le lien d’invitation reçu de votre administrateur.');
+    let prives;
+    try { prives = JSON.parse(td.decode(await dechiffrer(await clePbkdf2(mdp, d64(c.s)), c.p))); } catch (e) { throw new Error(refus); }
+    if (c.statut === 'a_valider') throw new Error('Mot de passe correct, mais votre compte attend la validation de votre administrateur.');
+    if (!c.k) throw new Error(refus);
+    attendre('Déverrouillage des données…', 4000);
+    const privEcdh = await S.importKey('jwk', prives.ecdh, EC, false, ['deriveBits']);
+    const privEcdsa = await S.importKey('jwk', prives.ecdsa, {name: 'ECDSA', namedCurve: 'P-256'}, false, ['sign']);
+    const {charge, contenu} = await dechiffrerPage(privEcdh, c.k);
+    await garderMotDePasse(id, mdp, charge.nom);
+    await sessionGarder(charge.id, prives);
+    demarrer(contenu, {ecdh: privEcdh, prives: JSON.stringify(prives), id: charge.id, nom: charge.nom, fonction: charge.fonction || '', role: charge.role === 'admin' ? 'admin' : 'collegue', jeton: charge.j || '', ecdsa: privEcdsa});
+  };
+
+  // ------------------------------------------------------------------ session, puis page réelle
+  function demarrer(contenu, s) {
+    const depot = P.depot;
+    const versionAffichee = P.version;
+    const API = `https://api.github.com/repos/${depot}/`;
+    const entetes = () => ({Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + s.jeton, 'X-GitHub-Api-Version': '2022-11-28'});
+    const envoyer = async (type, donnees) => {
+      if (!s.jeton) throw new Error('Clé d’équipe absente : un administrateur doit la renseigner.');
+      return posterMessage(s.jeton, {type, id: s.id, le: Date.now(), nonce: nonce(), donnees: donnees || {}}, s.ecdsa);
+    };
+    // Lecture seule de l'API GitHub, limitée au dépôt de la veille.
+    const github = (url) => {
+      const u = String(url || '');
+      if (!u.startsWith(API) || /[\s#]/.test(u)) return Promise.reject(new Error('adresse refusée'));
+      return fetch(u, {headers: entetes(), cache: 'no-store'});
+    };
+    // Suivi d'un message : la demande est fermée quand le workflow l'a traité.
+    // Suivi d'un envoi : interroge souvent au début (3 s), puis plus calmement ; signale les étapes
+    // réelles (« la veille traite » dès que son traitement démarre) via surEtape.
+    const suivre = async (numero, delaiMax, surEtape) => {
+      const debut = Date.now();
+      const fin = debut + (delaiMax || 5 * 60000);
+      let etape = 'envoye';
+      const signaler = (e) => { if (e !== etape) { etape = e; if (typeof surEtape === 'function') { try { surEtape(e); } catch (x) { /* affichage */ } } } };
+      if (typeof surEtape === 'function') { try { surEtape('envoye'); } catch (x) { /* affichage */ } }
+      while (Date.now() < fin) {
+        await new Promise((ok) => setTimeout(ok, Date.now() - debut < 90000 ? 3000 : 6000));
+        try {
+          const r = await github(`${API}issues/${Number(numero)}`);
+          const d = r.ok ? await r.json() : null;
+          if (d && d.state === 'closed') {
+            const rc = await github(`${API}issues/${Number(numero)}/comments?per_page=5`);
+            const cs = rc.ok ? await rc.json() : [];
+            const recap = Array.isArray(cs) && cs.length ? String(cs[cs.length - 1].body || '').slice(0, 500) : '';
+            signaler('enregistre');
+            if (!/^Message refusé/.test(recap)) { try { window.dispatchEvent(new Event('veille-envoi-enregistre')); } catch (x) { /* rien */ } }
+            return {fini: true, refuse: /^Message refusé/.test(recap), recap};
+          }
+          if (etape === 'envoye' && d && d.created_at) {
+            const ra = await github(`${API}actions/runs?event=issues&per_page=5`);
+            const runs = ra.ok ? ((await ra.json()).workflow_runs || []) : [];
+            if (runs.some((x) => x.status !== 'completed' && Date.parse(x.created_at) >= Date.parse(d.created_at) - 5000)) signaler('traitement');
+          }
+        } catch (e) { /* réseau : on réessaie */ }
+      }
+      return {fini: false, recap: ''};
+    };
+    const inviter = async (d) => {
+      const id = String(d.id || '').trim().toLowerCase();
+      if (!ID_VALIDE.test(id)) throw new Error('Identifiant : 2 à 40 caractères, lettres minuscules, chiffres, point ou tiret.');
+      const code = base32(alea(15));
+      const donnees = {id, nom: String(d.nom || '').slice(0, 80), fonction: String(d.fonction || '').slice(0, 60), role: d.role === 'admin' ? 'admin' : 'collegue',
+        verif: await sha256hex(await preuve(code)), reinitialiser: !!d.reinitialiser};
+      if (s.jeton) {
+        const sel = alea(16);
+        donnees.sel = b64(sel);
+        donnees.jeton = await chiffrer(await cleHkdf(te.encode(code), sel, 'invitation'), te.encode(s.jeton));
+      }
+      const r = await envoyer('inviter', donnees);
+      return {...r, lien: location.origin + location.pathname + '#invitation=' + encodeURIComponent(id) + '~' + code};
+    };
+    // Changer son mot de passe : les mêmes clés, rechiffrées avec le nouveau mot de passe.
+    const changerMotDePasse = async (actuel, nouveau) => {
+      // Vérification du mot de passe actuel sans le garder en mémoire : il doit ouvrir les clés du compte.
+      await rafraichir();
+      const cpt = P.comptes[await empreinteId(s.id)];
+      try { await dechiffrer(await clePbkdf2(actuel, d64(cpt.s)), cpt.p); } catch (e) { throw new Error('Mot de passe actuel incorrect.'); }
+      if (!reglesMdp(nouveau, s.id, true)) throw new Error('Nouveau mot de passe trop simple : au moins 12 caractères, lettres et chiffres, sans votre identifiant.');
+      if (nouveau === actuel) throw new Error('Le nouveau mot de passe est identique à l’actuel.');
+      const sel = alea(16);
+      const prive = await chiffrer(await clePbkdf2(nouveau, sel), te.encode(s.prives));
+      const r = await envoyer('mdp', {sel: b64(sel), prive});
+      await garderMotDePasse(s.id, nouveau, s.nom);
+      return r;
+    };
+    // Code de secours : un nouveau code remplace l'ancien ; il ouvre les mêmes clés que le mot de passe.
+    const creerCodeSecours = async () => {
+      const code = nouveauCode();
+      const r = await envoyer('secours', await emballerSecours(code, s.prives));
+      return {...r, code};
+    };
+    const aCodeSecours = async () => { try { const c = P.comptes[await empreinteId(s.id)]; return !!(c && c.r); } catch (e) { return false; } };
+    // Actualiser : dernières données publiées, sans redemander le mot de passe.
+    const actualiser = async () => {
+      await rafraichir();
+      const c = P.comptes[await empreinteId(s.id)];
+      if (!c || c.statut !== 'actif' || !c.k) throw new Error('Votre accès a été retiré ou réinitialisé : reconnectez-vous.');
+      const {charge, contenu: neuf} = await dechiffrerPage(s.ecdh, c.k);
+      Object.assign(s, {jeton: charge.j || s.jeton, nom: charge.nom || s.nom, fonction: charge.fonction || '',
+        role: charge.role === 'admin' ? 'admin' : 'collegue'});
+      const y = window.scrollY;
+      // La page note ses filtres et sa position juste avant d'être réécrite (tableau_de_bord_github_etat.js).
+      try { window.dispatchEvent(new Event('veille-avant-actualiser')); } catch (e) { /* rien */ }
+      demarrer(neuf, s);
+      setTimeout(() => window.scrollTo(0, y), 300);
+    };
+    const deconnecter = async () => {
+      try { if (navigator.credentials && navigator.credentials.preventSilentAccess) navigator.credentials.preventSilentAccess(); } catch (e) { /* rien */ }
+      await sessionEffacer();
+      location.replace(location.pathname);
+    };
+    // État des comptes publié en ce moment (sans recharger) : identifiant → statut.
+    const statuts = async (ids) => {
+      await rafraichir();
+      const sortie = {};
+      for (const id of ids) {
+        const c = P.comptes[await empreinteId(String(id))];
+        sortie[id] = c ? c.statut : 'absent';
+      }
+      return sortie;
+    };
+    const equipe = Object.freeze((Array.isArray(contenu.equipe) ? contenu.equipe : []).map((m) => Object.freeze({...m})));
+    window.COFFRE = Object.freeze({
+      id: s.id, nom: s.nom, fonction: s.fonction, role: s.role, depot, jetonExpire: String(contenu.jeton_expire || ''), equipe, adressePropre: ADRESSE_PROPRE, aJeton: !!s.jeton,
+      envoyer, github, suivre, inviter, deconnecter, changerMotDePasse, statuts, actualiser, creerCodeSecours, aCodeSecours,
+      // Nouvelles données publiées depuis l'affichage de la page ?
+      nouvelleVersion: async () => { await rafraichir(); return !!(P.version && P.version !== versionAffichee); },
+      // La nouvelle clé envoie elle-même le message : ça marche même si l'ancienne est refusée.
+      remplacerJeton: async (j, expire) => {
+        const jeton = String(j || '').trim();
+        const donnees = {jeton};
+        if (/^20\d\d-\d\d-\d\d$/.test(String(expire || ''))) donnees.expire = expire;
+        const r = await posterMessage(jeton, {type: 'jeton', id: s.id, le: Date.now(), nonce: nonce(), donnees}, s.ecdsa);
+        s.jeton = jeton;
+        return r;
+      },
+    });
+    // Hors de l'adresse propre, rien n'est gardé dans le stockage du navigateur (partagé avec d'autres
+    // sites sur raw.githack.com) : les saisies restent en mémoire le temps de la visite.
+    if (!ADRESSE_PROPRE) {
+      try {
+        const m = new Map();
+        const stock = {
+          getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); },
+          removeItem: (k) => { m.delete(String(k)); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null,
+          get length() { return m.size; },
+        };
+        Object.defineProperty(window, 'localStorage', {value: stock, configurable: true});
+      } catch (e) { /* rien */ }
+    }
+    // Les minuteries de la page précédente (suivi de la veille, vérifications) ne doivent pas continuer.
+    const dernier = setTimeout(() => {}, 0);
+    for (let i = 0; i <= dernier; i++) { clearTimeout(i); clearInterval(i); }
+    document.open();
+    document.write(contenu.html);
+    document.close();
+    surveillerAffichage();
+  }
+
+  // ------------------------------------------------------------------ page qui ne s'affiche pas
+  // Une page restée en cache (ou une extension, un réseau capricieux) peut bloquer les scripts de la
+  // page déverrouillée : rien ne se construit. On le repère et on propose Ctrl + F5.
+  let blocages = 0;
+  window.addEventListener('securitypolicyviolation', (ev) => { if (ev.effectiveDirective === 'script-src-elem' || ev.effectiveDirective === 'script-src') blocages += 1; });
+  const pageConstruite = () => !!(document.querySelector('.vb') && window.VB && document.getElementById('bouton-mode')
+    && document.querySelector('.nav-sections .espace') && (document.body.innerText || '').length > 400);
+  const proposerRechargement = () => {
+    if (document.getElementById('secours-affichage')) return;
+    const b = document.createElement('div');
+    b.id = 'secours-affichage';
+    b.setAttribute('role', 'alert');
+    b.setAttribute('style', 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;max-width:min(560px,calc(100vw - 24px));'
+      + 'background:#232558;color:#fff;border-left:6px solid #FDC300;border-radius:14px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.35);'
+      + 'font:15px/1.45 Inter,system-ui,"Segoe UI",Arial,sans-serif');
+    const t = document.createElement('p');
+    t.setAttribute('style', 'margin:0 0 4px;font-weight:700;font-size:16px');
+    t.textContent = 'La page ne s’est pas affichée correctement.';
+    const d = document.createElement('p');
+    d.setAttribute('style', 'margin:0 0 12px');
+    d.textContent = 'Votre navigateur a sans doute gardé une ancienne version. Appuyez sur Ctrl\u00a0+\u00a0F5 (sur Mac : Cmd\u00a0+\u00a0Maj\u00a0+\u00a0R), ou cliquez ci-dessous.';
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.textContent = '↻ Recharger la page';
+    ok.setAttribute('style', 'font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 16px;background:#FDC300;color:#232558;cursor:pointer;margin-right:8px');
+    // Adresse jamais demandée : le navigateur va forcément chercher la dernière version.
+    ok.addEventListener('click', () => location.replace(location.pathname + '?c=' + Date.now().toString(16)));
+    const non = document.createElement('button');
+    non.type = 'button';
+    non.textContent = 'Ignorer';
+    non.setAttribute('style', 'font:inherit;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:8px 14px;background:none;color:#fff;cursor:pointer');
+    non.addEventListener('click', () => b.remove());
+    b.append(t, d, ok, non);
+    (document.body || document.documentElement).append(b);
+  };
+  const surveillerAffichage = () => {
+    blocages = 0;
+    let essais = 0;
+    const verifier = () => {
+      essais += 1;
+      if (pageConstruite()) return;
+      if ((blocages && essais >= 2) || essais >= 6) { proposerRechargement(); return; }
+      setTimeout(verifier, 2000); // jusqu'à 12 s (bibliothèque de graphiques lente à venir)
+    };
+    setTimeout(verifier, 2000);
+  };
+
+  // ------------------------------------------------------------------ invitation
+  const lireInvitation = () => {
+    const m = /^#invitation=([^~&]{2,80})~([a-z2-7]{20,40})$/.exec(location.hash || '');
+    if (!m) return null;
+    history.replaceState(null, '', location.pathname + location.search);
+    const id = decodeURIComponent(m[1]).trim().toLowerCase();
+    return ID_VALIDE.test(id) ? {id, code: m[2]} : null;
+  };
+  function reglesMdp(mdp, id, silencieux) {
+    const long = mdp.length >= 12;
+    const mix = /[A-Za-zÀ-ÿ]/.test(mdp) && /[^A-Za-zÀ-ÿ]/.test(mdp);
+    if (!silencieux && $('r-long')) { $('r-long').className = long ? 'ok' : ''; $('r-mix').className = mix ? 'ok' : ''; }
+    return long && mix && !mdp.toLowerCase().includes(id);
+  }
+
+  const ecranInvitation = async (inv) => {
+    rechargementPermis = false;
+    $('titre').textContent = 'Bienvenue';
+    $('chapo').textContent = 'Choisissez votre mot de passe pour activer votre compte.';
+    $('i-id').value = inv.id;
+    montrer('f-invitation');
+    const h = await empreinteId(inv.id);
+    const bloquer = (texte) => { $('i-ok').disabled = true; dire('i-msg', texte, 'erreur'); };
+    // Lien tout juste créé (ou recréé par une réinitialisation) : la page met 1 à 2 minutes à être
+    // republiée. Tant que le code du lien ne correspond pas encore, on patiente et on revérifie.
+    const essayer = async () => {
+      await rafraichir();
+      const c = P.comptes[h];
+      if (!c || c.statut !== 'invite') return {c, ok: false};
+      if (c.inv) {
+        try { return {c, ok: true, jeton: td.decode(await dechiffrer(await cleHkdf(te.encode(inv.code), d64(c.inv.s), 'invitation'), c.inv.j))}; }
+        catch (e) { return {c, ok: false}; }
+      }
+      return {c, ok: !!c.auto, jeton: ''};
+    };
+    let r = await essayer();
+    const fin = Date.now() + 4 * 60000;
+    if (!r.ok) {
+      $('i-ok').disabled = true;
+      dire('i-msg', 'Lien en cours d’activation : la page se met à jour, patientez une à deux minutes…');
+      lancerBarre('i-barre', 90000);
+      while (!r.ok && Date.now() < fin) {
+        await new Promise((ok) => setTimeout(ok, 4000));
+        r = await essayer();
+      }
+    }
+    const c = r.c;
+    if (!r.ok) {
+      finirBarre('i-barre');
+      if (c && c.statut === 'a_valider') return bloquer('Votre demande est déjà envoyée : elle attend la validation de votre administrateur.');
+      if (c && c.statut === 'actif') { montrer('f-connexion'); $('c-id').value = inv.id; dire('c-msg', 'Votre compte est déjà actif : connectez-vous.', 'ok'); return; }
+      return bloquer('Ce lien n’est plus valable : demandez un nouveau lien à votre administrateur.');
+    }
+    finirBarre('i-barre');
+    $('i-ok').disabled = false;
+    dire('i-msg', '');
+    const jeton = r.jeton;
+    if (!c.inv && c.auto) $('i-jeton-l').hidden = false;
+    $('i-mdp').addEventListener('input', () => reglesMdp($('i-mdp').value, inv.id));
+    $('f-invitation').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const mdp = $('i-mdp').value;
+      if (!reglesMdp(mdp, inv.id)) return dire('i-msg', 'Mot de passe trop simple : au moins 12 caractères, lettres et chiffres, sans votre identifiant.', 'erreur');
+      if (mdp !== $('i-mdp2').value) return dire('i-msg', 'Les deux mots de passe ne sont pas identiques.', 'erreur');
+      let cleEquipe = jeton;
+      if (!cleEquipe) {
+        cleEquipe = $('i-jeton').value.trim();
+        if (!/^github_pat_[A-Za-z0-9_]{20,255}$/.test(cleEquipe)) return dire('i-msg', 'Collez la clé d’équipe GitHub (elle commence par github_pat_).', 'erreur');
+      }
+      $('i-ok').disabled = true;
+      let codeSecours = '';
+      dire('i-msg', 'Création de vos clés…');
+      lancerBarre('i-barre', 5000);
+      try {
+        const ecdh = await S.generateKey(EC, true, ['deriveBits']);
+        const ecdsa = await S.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']);
+        const prives = JSON.stringify({ecdh: await S.exportKey('jwk', ecdh.privateKey), ecdsa: await S.exportKey('jwk', ecdsa.privateKey)});
+        const sel = alea(16);
+        const donnees = {
+          preuve: await preuve(inv.code), sel: b64(sel),
+          prive: await chiffrer(await clePbkdf2(mdp, sel), te.encode(prives)),
+          ecdh: b64(await S.exportKey('raw', ecdh.publicKey)), ecdsa: b64(await S.exportKey('raw', ecdsa.publicKey)),
+        };
+        if (!jeton) donnees.jeton = cleEquipe;
+        codeSecours = nouveauCode();
+        donnees.secours = await emballerSecours(codeSecours, prives);
+        dire('i-msg', 'Envoi de la demande…');
+        await posterMessage(cleEquipe, {type: 'demande', id: inv.id, le: Date.now(), nonce: nonce(), donnees}, null);
+      } catch (e) {
+        finirBarre('i-barre');
+        $('i-ok').disabled = false;
+        return dire('i-msg', e && e.statut === 401 ? 'Clé d’équipe refusée par GitHub (expirée ou mal copiée).' : 'Envoi impossible : vérifiez la connexion internet puis réessayez.', 'erreur');
+      }
+      $('i-mdp').value = ''; $('i-mdp2').value = ''; $('i-jeton').value = '';
+      await garderMotDePasse(inv.id, mdp, inv.id);
+      // Nouveau compte : un administrateur le valide. Réinitialisation (ou amorçage) : actif tout de suite.
+      const direct = !!(c.auto || c.re);
+      $('titre').textContent = c.re ? 'Accès rétabli' : direct ? 'Compte créé' : 'Demande envoyée';
+      $('chapo').textContent = direct
+        ? 'Votre compte sera actif d’ici une minute environ. Cette page passera seule à l’écran de connexion.'
+        : 'Votre administrateur doit maintenant valider votre compte (il est prévenu). Cette page passera seule à l’écran de connexion dès la validation.';
+      finirBarre('i-barre');
+      attendre(direct ? 'Activation du compte…' : 'En attente de validation (vous pouvez fermer cette page)…', direct ? 70000 : 0);
+      if (codeSecours) montrerCode(codeSecours);
+      const surveiller = setInterval(async () => {
+        await rafraichir();
+        const n = P.comptes[h];
+        if (n && n.statut === 'actif') {
+          clearInterval(surveiller);
+          finirBarre('attente-barre');
+          $('titre').textContent = 'Compte activé';
+          $('chapo').textContent = 'Connectez-vous avec votre identifiant et votre mot de passe.';
+          montrer('f-connexion');
+          $('c-id').value = inv.id;
+          $('c-mdp').focus();
+        }
+      }, 5000);
+    });
+    setTimeout(() => $('i-mdp').focus(), 50);
+  };
+
+  // ------------------------------------------------------------------ bouton « œil » (afficher le mot de passe)
+  const SVG = 'http://www.w3.org/2000/svg';
+  const icone = (barre) => {
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const oeil = document.createElementNS(SVG, 'path');
+    oeil.setAttribute('d', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z');
+    const pupille = document.createElementNS(SVG, 'circle');
+    pupille.setAttribute('cx', '12'); pupille.setAttribute('cy', '12'); pupille.setAttribute('r', '3');
+    svg.append(oeil, pupille);
+    if (barre) { const l = document.createElementNS(SVG, 'path'); l.setAttribute('d', 'M4 4l16 16'); svg.append(l); }
+    return svg;
+  };
+  document.querySelectorAll('#f-connexion input[type=password], #f-invitation input[type=password], #f-oubli input[type=password]').forEach((champ) => {
+    const boite = document.createElement('span');
+    boite.className = 'champ-mdp';
+    champ.replaceWith(boite);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'oeil';
+    const maj = () => {
+      const visible = champ.type === 'text';
+      b.replaceChildren(icone(visible));
+      b.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      b.setAttribute('aria-pressed', String(visible));
+      b.title = b.getAttribute('aria-label');
+    };
+    b.addEventListener('click', () => { champ.type = champ.type === 'password' ? 'text' : 'password'; maj(); champ.focus(); });
+    maj();
+    boite.append(champ, b);
+  });
+  // Avant l'envoi, les mots de passe redeviennent masqués (le navigateur les enregistre comme tels).
+  const masquer = () => document.querySelectorAll('.champ-mdp input').forEach((c) => {
+    if (c.type === 'text') { c.type = 'password'; const b = c.nextElementSibling; if (b) b.replaceChildren(icone(false)); }
+  });
+  $('f-connexion').addEventListener('submit', masquer, true);
+  $('f-invitation').addEventListener('submit', masquer, true);
+
+  // ------------------------------------------------------------------ démarrage
+  $('f-connexion').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const id = $('c-id').value, mdp = $('c-mdp').value;
+    if (!id.trim() || !mdp) return dire('c-msg', 'Saisissez votre identifiant et votre mot de passe.', 'erreur');
+    $('c-ok').disabled = true;
+    dire('c-msg', 'Vérification…');
+    try { await ouvrir(id, mdp); }
+    catch (e) {
+      montrer('f-connexion');
+      $('c-ok').disabled = false;
+      $('c-mdp').value = '';
+      dire('c-msg', e && e.message ? e.message : 'Connexion impossible.', 'erreur');
+      $('c-mdp').focus();
+    }
+  });
+
+  // ------------------------------------------------------------------ mot de passe oublié
+  const versOubli = () => {
+    $('titre').textContent = 'Mot de passe oublié';
+    $('chapo').textContent = 'Votre code de secours remplace votre mot de passe.';
+    $('o-id').value = $('c-id').value.trim();
+    montrer('f-oubli');
+    dire('o-msg', '');
+    ($('o-id').value ? $('o-code') : $('o-id')).focus();
+  };
+  const versConnexion = () => {
+    $('titre').textContent = 'Veille salons & forums';
+    $('chapo').textContent = 'Connectez-vous avec votre identifiant.';
+    montrer('f-connexion');
+    $('c-id').focus();
+  };
+  $('c-oubli').addEventListener('click', versOubli);
+  $('o-retour').addEventListener('click', versConnexion);
+  $('o-mdp').addEventListener('input', () => {
+    const v = $('o-mdp').value;
+    $('o-long').className = v.length >= 12 ? 'ok' : '';
+    $('o-mix').className = /[A-Za-zÀ-ÿ]/.test(v) && /[^A-Za-zÀ-ÿ]/.test(v) ? 'ok' : '';
+  });
+  $('o-sans-b').addEventListener('click', () => {
+    const ouvert = $('o-sans').hidden;
+    $('o-sans').hidden = !ouvert;
+    $('o-sans-b').setAttribute('aria-expanded', String(ouvert));
+  });
+  $('o-copier').addEventListener('click', async () => {
+    const id = $('o-id').value.trim() || '(mon identifiant)';
+    const t = `Bonjour, j’ai oublié mon mot de passe de la Veille Apec (identifiant : ${id}). Peux-tu réinitialiser mon accès dans l’espace Équipe et m’envoyer le nouveau lien ? Merci.`;
+    try { await navigator.clipboard.writeText(t); dire('o-copie', 'Message copié : collez-le dans Teams ou un e-mail à votre administrateur.', 'ok'); }
+    catch (e) { dire('o-copie', t); }
+  });
+  $('f-oubli').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    masquer();
+    const id = $('o-id').value.trim().toLowerCase(), code = normaliserCode($('o-code').value), mdp = $('o-mdp').value;
+    if (!id || !code) return dire('o-msg', 'Saisissez votre identifiant et votre code de secours.', 'erreur');
+    if (code.length !== 20) return dire('o-msg', 'Le code de secours compte 20 caractères (4 groupes de 5).', 'erreur');
+    if (!reglesMdp(mdp, id, true)) return dire('o-msg', 'Nouveau mot de passe trop simple : au moins 12 caractères, lettres et chiffres, sans votre identifiant.', 'erreur');
+    if (mdp !== $('o-mdp2').value) return dire('o-msg', 'Les deux mots de passe ne sont pas identiques.', 'erreur');
+    $('o-ok').disabled = true;
+    dire('o-msg', 'Vérification du code…');
+    lancerBarre('o-barre', 6000);
+    const echec = (t) => { finirBarre('o-barre'); $('o-ok').disabled = false; dire('o-msg', t, 'erreur'); };
+    try {
+      await rafraichir();
+      const c = P.comptes[await empreinteId(id)];
+      const refus = 'Identifiant ou code de secours incorrect.';
+      if (!c || c.statut !== 'actif' || !c.k) { await clePbkdf2(code, alea(16)); return echec(c && c.statut === 'a_valider' ? 'Votre compte attend encore la validation de votre administrateur.' : refus); }
+      if (!c.r) return echec('Ce compte n’a pas encore de code de secours : demandez à votre administrateur de réinitialiser votre accès (lien « Je n’ai pas de code de secours »).');
+      let prives;
+      try { prives = td.decode(await dechiffrer(await clePbkdf2('secours|' + code, d64(c.r.s)), c.r.p)); } catch (e) { return echec(refus); }
+      const cles = JSON.parse(prives);
+      const privEcdh = await S.importKey('jwk', cles.ecdh, EC, false, ['deriveBits']);
+      const privEcdsa = await S.importKey('jwk', cles.ecdsa, {name: 'ECDSA', namedCurve: 'P-256'}, false, ['sign']);
+      const {charge, contenu} = await dechiffrerPage(privEcdh, c.k);
+      if (!charge.j) return echec('Clé d’équipe absente : demandez à votre administrateur de réinitialiser votre accès.');
+      dire('o-msg', 'Enregistrement du nouveau mot de passe…');
+      const sel = alea(16);
+      await posterMessage(charge.j, {type: 'mdp', id: charge.id, le: Date.now(), nonce: nonce(),
+        donnees: {sel: b64(sel), prive: await chiffrer(await clePbkdf2(mdp, sel), te.encode(prives)), oubli: true}}, privEcdsa);
+      $('o-code').value = ''; $('o-mdp').value = ''; $('o-mdp2').value = '';
+      finirBarre('o-barre');
+      await garderMotDePasse(id, mdp, charge.nom);
+      await sessionGarder(charge.id, cles);
+      // Connecté tout de suite : le nouveau mot de passe vaut pour les prochaines connexions d'ici une minute.
+      demarrer(contenu, {ecdh: privEcdh, prives, id: charge.id, nom: charge.nom, fonction: charge.fonction || '', role: charge.role === 'admin' ? 'admin' : 'collegue', jeton: charge.j, ecdsa: privEcdsa});
+    } catch (e) {
+      echec(e && e.statut === 401 ? 'Clé d’équipe refusée : prévenez votre administrateur.' : 'Échec : vérifiez la connexion internet puis réessayez.');
+    }
+  });
+
+  const inv = lireInvitation();
+  if (inv) { ecranInvitation(inv); return; }
+  montrer('f-connexion');
+  $('c-id').focus();
+  // Session en cours (actualisation, rechargement) : on reprend sans redemander le mot de passe.
+  const repris = await sessionReprendre();
+  if (repris) return;
+  rafraichir(); // recharge tout de suite si cette page de connexion est une ancienne version gardée en cache
+  // Adresse propre : reconnexion automatique avec le mot de passe retenu par le navigateur.
+  if (ADRESSE_PROPRE && window.PasswordCredential && navigator.credentials) {
+    navigator.credentials.get({password: true, mediation: 'silent'}).then((cred) => {
+      if (!cred || !cred.password) return;
+      $('c-id').value = cred.id;
+      $('c-mdp').value = cred.password;
+      $('f-connexion').requestSubmit();
+    }).catch(() => { /* rien */ });
+  }
+})();
+</script>
+</body>
+</html>
